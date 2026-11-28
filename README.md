@@ -4,7 +4,7 @@
 
 "What if" YouTube Shorts serisinin tanıtım sitesi. Tek işi abone kazandırmak: ziyaretçi kanalı birkaç saniyede tanır, bir videoya tıklar, video YouTube'da (telefonda YouTube uygulamasında) What if kanalında açılır ve abone olur. Kitle ABD'li izleyiciler, site İngilizce. Ne inşa ettiğimiz `BRIEF.md` dosyasında.
 
-**Durum:** İlk sürüm yerelde çalışıyor (P2). Kanal adresi ve video linkleri henüz girilmedi, o yüzden butonlar pasif.
+**Durum:** Site GitHub Pages'te yayında: https://erengumustekin.github.io/whatif-site/ (P3). Kanal adresi ve 11 bölümün video linkleri bağlı. `main` dalına her push siteyi yaklaşık bir dakikada günceller.
 
 ## Stack
 
@@ -31,6 +31,10 @@ Ayarlar `site.json` içinde: `kanal_url` (Subscribe butonu), `kaynaklar` (tarana
 | Fikir öner | Tek alanlı form, sıradaki What if sorusu |
 
 Başarı ölçüsü: Subscribe tıklaması. İlk hedef 30 günde 100 tıklama.
+
+## Yayın
+
+GitHub Pages, `main` dalının kök klasörünü yayınlar. Derleme adımı yok: `python build.py` yerelde çalıştırılır, çıkan `bolumler.json` ve `kapaklar/` commit edilir. `.nojekyll` dosyası GitHub'ın dosyaları işlemeden olduğu gibi yayınlamasını sağlar. Depo herkese açık, o yüzden buraya sır yazılmaz.
 
 ## Environment Setup
 
