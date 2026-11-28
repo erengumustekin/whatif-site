@@ -1,0 +1,10 @@
+{
+  "kanal_url": "https://www.youtube.com/@what-if-srp",
+  "not": "kanal_url: What if kanalinin YouTube adresi (ornek https://www.youtube.com/@kanal). Bolum linkleri her bolumun yayin.json dosyasindaki youtube_url alanindan okunur.",
+  "kapak_saniye": {"7": 2.0},
+  "kapak_saniye_not": "Kapagi videodan alinan bolumlerde kare saniyesi. Varsayilan 2.5 (baslik tam yazilmis olur). B07 2.5 sn karesinde km alt yazisi var.",
+  "kaynaklar": [
+    {"klasor": "../WW2_Alternatif_Video", "bolum": 1},
+    {"desen": "../WhatIf_Serisi/bolumler/*"}
+  ]
+}

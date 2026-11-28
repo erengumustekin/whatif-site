@@ -1,0 +1,12 @@
+# Gizli anahtarlar (kök .gitignore da korur, proje kendi git deposu olacağı için tekrar)
+.env
+*.env
+!.env.example
+
+# Node (ileride derleme aracı eklenirse)
+node_modules/
+
+# Derleme çıktısı ve yerel dosyalar
+dist/
+.DS_Store
+Thumbs.db
