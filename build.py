@@ -2,8 +2,9 @@
 
     python build.py
 
-Kaynak: site.json > kaynaklar. Her bolum klasorunde yayin.json (zorunlu) ve metin.json (varsa) okunur.
-Cikti: bolumler.json ve kapaklar/<NN>.jpg. Site listeyi bu dosyadan okur, elle yazilmaz.
+1) Bilgisayarda: site.json > kaynaklar klasorlerinden (yayin.json zorunlu, metin.json varsa)
+   veri/<NN>.json ve kapaklar/<NN>.jpg guncellenir. Bu dosyalar repoya girer.
+2) Her yerde (GitHub Actions dahil): veri/ okunur, bolumler.json uretilir. Site listeyi bu dosyadan okur.
 Sadece standart kutuphane; kapak icin video hattinin kullandigi imageio_ffmpeg varsa kullanilir.
 """
 import glob, json, os, re, subprocess, sys
@@ -11,6 +12,7 @@ import glob, json, os, re, subprocess, sys
 KOK = os.path.dirname(os.path.abspath(__file__))
 SITE = json.load(open(os.path.join(KOK, "site.json"), encoding="utf-8"))
 KAPAK_DIR = os.path.join(KOK, "kapaklar")
+VERI_DIR = os.path.join(KOK, "veri")
 ATLA = ("🔔", "💬", "#", "subscribe")
 
 
@@ -69,29 +71,58 @@ def kapak_uret(d, no):
     return f"kapaklar/{no:02d}.jpg"
 
 
-def main():
-    kanal = SITE.get("kanal_url")
-    bolumler, eksik_link = [], []
+def senkron():
+    """Bilgisayardaki bolum klasorlerinden veri/NN.json ve kapaklari gunceller.
+    GitHub Actions'ta bu klasorler yoktur; o zaman hicbir sey yapmaz ve veri/ oldugu gibi kullanilir."""
+    os.makedirs(VERI_DIR, exist_ok=True)
+    bulunan = 0
     for d, sabit_no in klasorler():
+        if not os.path.isdir(d): continue
         y = oku(os.path.join(d, "yayin.json"))
         if not y:
             print(f"  - {os.path.basename(d)}: yayin.json yok, atlandi"); continue
         m = oku(os.path.join(d, "metin.json"))
         no = sabit_no or int(re.match(r"(\d+)", os.path.basename(d)).group(1))
         ilk = y.get("yt_aciklama", "").strip().splitlines()[0] if y.get("yt_aciklama") else ""
-        baslik = y.get("baslik") or m.get("baslik") or ilk
+        kayit = {
+            "no": no,
+            "baslik": y.get("baslik") or m.get("baslik") or ilk,
+            "yt_aciklama": y.get("yt_aciklama", ""),
+            "sure": m.get("sure"),
+            "youtube_url": y.get("youtube_url"),
+        }
+        yol = os.path.join(VERI_DIR, f"{no:02d}.json")
+        if oku(yol) != kayit:
+            json.dump(kayit, open(yol, "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=2)
+            print(f"  + veri/{no:02d}.json guncellendi")
+        kapak_uret(d, no)
+        bulunan += 1
+    if not bulunan:
+        print("Bolum klasorleri yok (GitHub'da normal), sadece veri/ okunuyor.")
+
+
+def main():
+    senkron()
+    kanal = SITE.get("kanal_url")
+    bolumler, eksik_link = [], []
+    for yol in sorted(glob.glob(os.path.join(VERI_DIR, "*.json"))):
+        v = oku(yol)
+        no, baslik = v["no"], v["baslik"]
         sade = re.sub(r"\s*[^\w\s?!.,'’-]+\s*$", "", baslik).strip()   # sondaki emoji
-        url = y.get("youtube_url")
+        url = v.get("youtube_url")
         if not url: eksik_link.append(no)
+        kapak = f"kapaklar/{no:02d}.jpg"
         bolumler.append({
             "no": no,
             "baslik": sade,
             "emoji": baslik[len(sade):].strip(),
-            "ozet": ozet(y.get("yt_aciklama", ""), sade),
-            "sure": m.get("sure"),
+            "ozet": ozet(v.get("yt_aciklama", ""), sade),
+            "sure": v.get("sure"),
             "url": url,
-            "kapak": kapak_uret(d, no),
+            "kapak": kapak if os.path.exists(os.path.join(KOK, kapak)) else None,
         })
+    if not bolumler:
+        sys.exit("HATA: veri/ klasorunde hic bolum yok, site bos cikardi. Durduruldu.")
     bolumler.sort(key=lambda b: b["no"], reverse=True)
     veri = {"kanal_url": kanal, "bolumler": bolumler}
     json.dump(veri, open(os.path.join(KOK, "bolumler.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)

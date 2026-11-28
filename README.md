@@ -4,12 +4,12 @@
 
 "What if" YouTube Shorts serisinin tanıtım sitesi. Tek işi abone kazandırmak: ziyaretçi kanalı birkaç saniyede tanır, bir videoya tıklar, video YouTube'da (telefonda YouTube uygulamasında) What if kanalında açılır ve abone olur. Kitle ABD'li izleyiciler, site İngilizce. Ne inşa ettiğimiz `BRIEF.md` dosyasında.
 
-**Durum:** Site GitHub Pages'te yayında: https://erengumustekin.github.io/whatif-site/ (P3). Kanal adresi ve 11 bölümün video linkleri bağlı. `main` dalına her push siteyi yaklaşık bir dakikada günceller.
+**Durum:** Site GitHub Pages'te yayında: https://erengumustekin.github.io/whatif-site/ (P3). Kanal adresi ve 11 bölümün video linkleri bağlı. `main` dalına her push GitHub Actions ile siteyi yaklaşık bir dakikada günceller (P4).
 
 ## Stack
 
 - Statik site: tek `index.html` (HTML, CSS, az JavaScript). Paket kurulumu yok.
-- `build.py` bölüm klasörlerini tarar, `bolumler.json` ve `kapaklar/NN.jpg` üretir. Site listeyi bu dosyadan okur, elle yazılmaz.
+- `build.py` iki iş yapar. Bilgisayarda bölüm klasörlerini tarar, her bölümün sitede gereken bilgisini `veri/NN.json`, kapağını `kapaklar/NN.jpg` olarak yazar. Sonra `veri/` klasöründen `bolumler.json` üretir. Site listeyi bu dosyadan okur, elle yazılmaz.
 - Videolar sitede oynatılmaz. Her kart YouTube linkidir (telefonda YouTube uygulaması açılır).
 - Tıklama sayacı: şimdilik `track()` sadece tarayıcı konsoluna yazar. Servis deploy aşamasında seçilecek.
 - Fikir formu sunucu istemez: soruyu panoya kopyalar ve son videoyu YouTube'da açar, ziyaretçi yorum olarak yapıştırır.
@@ -17,7 +17,8 @@
 ## Yeni bölüm çıkınca
 
 1. Bölümün `yayin.json` dosyasına video linkini ekle: `"youtube_url": "https://www.youtube.com/shorts/..."`.
-2. Bu klasörde `python build.py` çalıştır. Liste, kapak ve sayı kendiliğinden güncellenir.
+2. Bu klasörde `python build.py` çalıştır. Yeni `veri/NN.json` ve kapak oluşur.
+3. Commit ve push et. GitHub Actions `bolumler.json`'u üretir ve siteyi yayınlar.
 
 Ayarlar `site.json` içinde: `kanal_url` (Subscribe butonu), `kaynaklar` (taranan klasörler), `kapak_saniye` (kapağı videodan alınan bölümlerde hangi saniyenin karesi alınacak, varsayılan 2.5).
 
@@ -34,7 +35,7 @@ Başarı ölçüsü: Subscribe tıklaması. İlk hedef 30 günde 100 tıklama.
 
 ## Yayın
 
-GitHub Pages, `main` dalının kök klasörünü yayınlar. Derleme adımı yok: `python build.py` yerelde çalıştırılır, çıkan `bolumler.json` ve `kapaklar/` commit edilir. `.nojekyll` dosyası GitHub'ın dosyaları işlemeden olduğu gibi yayınlamasını sağlar. Depo herkese açık, o yüzden buraya sır yazılmaz.
+`main` dalına her push'ta `.github/workflows/yayin.yml` çalışır: `python build.py` ile `bolumler.json` üretilir, sadece site dosyaları (`index.html`, `bolumler.json`, `kapaklar/`) GitHub Pages'e yayınlanır. GitHub'da bölüm klasörleri olmadığı için `build.py` orada sadece `veri/` klasörünü okur. Durumu repodaki Actions sekmesinden izlersin: yeşil tik yayında, kırmızı çarpı hata demek, site o zaman eski haliyle kalır. `bolumler.json` repoya girmez, her seferinde üretilir. Depo herkese açık, o yüzden buraya sır yazılmaz.
 
 ## Environment Setup
 

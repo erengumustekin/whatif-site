@@ -10,3 +10,7 @@ node_modules/
 dist/
 .DS_Store
 Thumbs.db
+
+# GitHub Actions uretir, repoya girmez
+bolumler.json
+_site/
