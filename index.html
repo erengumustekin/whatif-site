@@ -196,6 +196,10 @@
             Subscribe
           </a>
           <a class="btn btn-ghost" id="hero-watch" data-track="watch_hero" target="_blank" rel="noopener">Watch the latest</a>
+          <a class="btn btn-ghost" id="random-ep" data-track="watch_random" target="_blank" rel="noopener" aria-disabled="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+            Random episode
+          </a>
         </div>
       </div>
       <div class="feature">
@@ -307,6 +311,25 @@
         const p = $("#feature-poster");
         p.classList.remove("skeleton");
         if (son.kapak) p.insertAdjacentHTML("afterbegin", `<img src="${esc(son.kapak)}" alt="${esc(son.baslik)}" width="360" height="640">`);
+      }
+
+      // Rastgele bolum: sadece YouTube linki olan bolumlerden secer, ayni bolumu ust uste acmaz.
+      const linkli = bolumler.filter((x) => x.url);
+      const rastgele = $("#random-ep");
+      let onceki = null;
+      const sec = () => {
+        const secenek = linkli.length > 1 ? linkli.filter((x) => x.no !== onceki) : linkli;
+        const b = secenek[Math.floor(Math.random() * secenek.length)];
+        onceki = b.no;
+        rastgele.href = b.url;
+        rastgele.dataset.track = `watch_random_${b.no}`;   // sayac hangi bolumun acildigini bilsin
+      };
+      if (linkli.length) {
+        sec();   // baslangicta da link olsun: klavyeyle (Tab) ulasilabilir, sag tikla kopyalanabilir
+        rastgele.removeAttribute("aria-disabled");
+        // Tarayici once linki acar, sonra yeni link secilir: acilan ile gosterilen hep uyumlu.
+        // auxclick: orta tik (tekerlek) da yeni bolum secsin, yoksa hep ayni bolum acilir.
+        ["click", "auxclick"].forEach((ev) => rastgele.addEventListener(ev, () => setTimeout(sec, 0)));
       }
 
       $("#ep-count").textContent = `${bolumler.length} episodes`;
