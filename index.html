@@ -322,12 +322,14 @@
         const b = secenek[Math.floor(Math.random() * secenek.length)];
         onceki = b.no;
         rastgele.href = b.url;
+        rastgele.dataset.track = `watch_random_${b.no}`;   // sayac hangi bolumun acildigini bilsin
       };
       if (linkli.length) {
         sec();   // baslangicta da link olsun: klavyeyle (Tab) ulasilabilir, sag tikla kopyalanabilir
         rastgele.removeAttribute("aria-disabled");
         // Tarayici once linki acar, sonra yeni link secilir: acilan ile gosterilen hep uyumlu.
-        rastgele.addEventListener("click", () => setTimeout(sec, 0));
+        // auxclick: orta tik (tekerlek) da yeni bolum secsin, yoksa hep ayni bolum acilir.
+        ["click", "auxclick"].forEach((ev) => rastgele.addEventListener(ev, () => setTimeout(sec, 0)));
       }
 
       $("#ep-count").textContent = `${bolumler.length} episodes`;
