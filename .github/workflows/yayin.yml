@@ -28,7 +28,7 @@ jobs:
           python-version: "3.12"
 
       - name: Bolum listesini uret
-        run: python build_yok.py
+        run: python build.py
 
       - name: Yayin klasorunu hazirla
         run: |
